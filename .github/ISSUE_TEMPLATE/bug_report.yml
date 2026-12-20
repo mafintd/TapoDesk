@@ -1,0 +1,38 @@
+name: Bug Report
+description: Report a bug or unexpected behavior in TapoDesk
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Clear description of the bug and what you expected to happen.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open TapoDesk
+        2. Click '...'
+        3. Observe error
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Anonymized Diagnostics
+      description: In TapoDesk, go to Settings -> Copy Anonymized Diagnostics and paste the JSON below (no IPs, MACs, or credentials are included).
+      render: json
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating System
+      options:
+        - Windows
+        - macOS
+        - Linux (X11)
+        - Linux (Wayland)
+    validations:
+      required: true

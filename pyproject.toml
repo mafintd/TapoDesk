@@ -1,0 +1,87 @@
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "tapodesk"
+version = "1.0.0"
+description = "Cross-platform, 100% local desktop controller for TP-Link Tapo & Kasa smart home devices"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [
+    { name = "TapoDesk Contributors" },
+]
+keywords = [
+    "tapo",
+    "kasa",
+    "tp-link",
+    "smart-home",
+    "desktop-app",
+    "local-control",
+    "iot",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: MacOS X",
+    "Environment :: Win32 (MS Windows)",
+    "Environment :: X11 Applications",
+    "Intended Audience :: End Users/Desktop",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Home Automation",
+]
+dependencies = [
+    "aiohttp>=3.9.5",
+    "python-kasa>=0.13.0",
+    "platformdirs>=4.2.0",
+    "keyring>=25.0.0",
+    "Pillow>=10.3.0",
+]
+
+[project.optional-dependencies]
+desktop = [
+    "pywebview>=5.1",
+    "pystray>=0.19.5",
+    "pynput>=1.7.7",
+]
+dev = [
+    "pytest>=8.2.0",
+    "pytest-asyncio>=0.24.0",
+    "ruff>=0.6.0",
+    "pyinstaller>=6.10.0",
+]
+
+[project.scripts]
+tapodesk = "tapodesk.__main__:cli_main"
+
+[project.gui-scripts]
+tapodesk-gui = "tapodesk.__main__:gui_main"
+
+[project.urls]
+Homepage = "https://github.com/mafintd/TapoDesk"
+Repository = "https://github.com/mafintd/TapoDesk"
+Issues = "https://github.com/mafintd/TapoDesk/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/tapodesk"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["E501"]

@@ -1,0 +1,26 @@
+name: Device Support Request
+description: Request first-class UI controls for a TP-Link Tapo or Kasa model
+labels: ["device-support"]
+body:
+  - type: input
+    id: model
+    attributes:
+      label: Device Model
+      placeholder: e.g. Tapo L930, P304M, S500D, H200
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Current behavior in TapoDesk
+      description: Does the device appear via discovery? Which controls work and which are missing?
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Anonymized Diagnostics JSON
+      description: Paste output from Settings -> Copy Anonymized Diagnostics.
+      render: json
+    validations:
+      required: true

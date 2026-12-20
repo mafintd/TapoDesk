@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TapoDesk Quick Control</title>
+  <style>
+    :root {
+      --bg: #13161f;
+      --surface-hover: rgba(255, 255, 255, 0.055);
+      --divider: rgba(255, 255, 255, 0.085);
+      --text: #f3f5fa;
+      --muted: #8f9bb3;
+      --accent: #6c8cff;
+      --accent-grad: linear-gradient(135deg, #5d7eff, #8b5cf6);
+      --danger: #f87171;
+      --font: "Segoe UI Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 13.5px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .flyout {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      background:
+        radial-gradient(circle at 90% 0%, rgba(108, 140, 255, 0.12), transparent 46%),
+        var(--bg);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    /* Scrollable Device Section */
+    .devices-section {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 0 6px;
+    }
+
+    .devices-section::-webkit-scrollbar {
+      width: 5px;
+    }
+    .devices-section::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 99px;
+    }
+
+    .device-row {
+      padding: 10px 18px;
+      transition: background 0.14s ease;
+    }
+
+    .device-row:hover {
+      background: var(--surface-hover);
+    }
+
+    .dev-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .dev-title-block {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .dev-name {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.1px;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .dev-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 4px;
+      font-size: 11.5px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      flex-wrap: wrap;
+    }
+
+    .meta-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .meta-item svg {
+      opacity: 0.85;
+      flex-shrink: 0;
+    }
+
+    .color-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    /* Slim brightness bar when light is ON */
+    .bri-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-top: 8px;
+    }
+
+    .bri-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 1;
+      height: 4px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.14);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .bri-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
+      cursor: pointer;
+    }
+
+    .bri-val {
+      font-size: 11px;
+      color: var(--muted);
+      width: 30px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Sleek Toggle Switch */
+    .switch {
+      position: relative;
+      width: 40px;
+      height: 22px;
+      flex-shrink: 0;
+      display: inline-block;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .track {
+      position: absolute;
+      inset: 0;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: 0.18s ease;
+      cursor: pointer;
+    }
+
+    .track::before {
+      content: "";
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      left: 2px;
+      bottom: 2px;
+      border-radius: 50%;
+      background: #cfd7e6;
+      transition: 0.18s ease;
+    }
+
+    .switch input:checked + .track {
+      background: var(--accent-grad);
+      border-color: transparent;
+    }
+
+    .switch input:checked + .track::before {
+      transform: translateX(18px);
+      background: #fff;
+    }
+
+    .switch input:disabled + .track {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .empty-msg {
+      padding: 20px 18px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    /* Divider */
+    .divider {
+      height: 1px;
+      background: var(--divider);
+      flex-shrink: 0;
+    }
+
+    /* Quick Scenes Bar */
+    .scenes-bar {
+      padding: 10px 14px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .scene-pill {
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 8px;
+      color: var(--text);
+      padding: 6px 8px;
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: all 0.14s ease;
+    }
+
+    .scene-pill:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.16);
+    }
+
+    .scene-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* Navigation Menu Rows (G HUB style) */
+    .nav-section {
+      padding: 6px 0;
+      flex-shrink: 0;
+    }
+
+    .menu-row {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      padding: 9px 18px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 450;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      text-align: left;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .menu-row:hover {
+      background: var(--surface-hover);
+    }
+
+    .menu-row svg {
+      color: #c2cce0;
+      flex-shrink: 0;
+    }
+
+    .menu-row.quit {
+      padding: 11px 18px;
+      color: #dce3f2;
+    }
+
+    .menu-row.quit:hover {
+      background: rgba(248, 113, 113, 0.12);
+      color: var(--danger);
+    }
+  </style>
+</head>
+<body>
+  <div class="flyout">
+    <div id="devicesSection" class="devices-section">
+      <div class="empty-msg">Loading devices...</div>
+    </div>
+
+    <div class="divider"></div>
+    <div id="scenesBar" class="scenes-bar"></div>
+
+    <div class="divider"></div>
+    <div class="nav-section">
+      <button type="button" class="menu-row" data-open-view="dashboard">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
+        </svg>
+        <span>Devices</span>
+      </button>
+      <button type="button" class="menu-row" data-open-view="schedules">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/>
+        </svg>
+        <span>Schedules</span>
+      </button>
+      <button type="button" class="menu-row" data-open-view="settings">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/>
+          <line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/>
+          <line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/>
+          <line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>
+        </svg>
+        <span>Settings</span>
+      </button>
+    </div>
+
+    <div class="divider"></div>
+    <button type="button" class="menu-row quit" id="btnQuit">
+      <span>Quit TapoDesk</span>
+    </button>
+  </div>
+
+  <script>
+    let devices = [];
+    let scenes = [];
+    const briTimers = {};
+
+    function esc(v) {
+      return String(v ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
+
+    function hsvToCss(h, s) {
+      if (!s || s < 4) return "#ffdca8";
+      return `hsl(${h}, ${Math.max(58, s)}%, 58%)`;
+    }
+
+    function devIconSvg(type) {
+      if (type === "light_strip") {
+        return '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12c2-4 4-4 6 0s4 4 6 0 4-4 6 0"/></svg>';
+      }
+      if (type === "plug" || type === "power_strip") {
+        return '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a6 6 0 0 1-12 0V8Z"/></svg>';
+      }
+      if (type === "hub") {
+        return '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="19" r="1.2" fill="currentColor"/></svg>';
+      }
+      return '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2Z"/></svg>';
+    }
+
+    function metaHtml(d) {
+      if (!d.online) {
+        return `<span class="meta-item" style="color:#f87171;">Offline · ${esc(d.model)}</span>`;
+      }
+      const parts = [];
+      parts.push(`<span class="meta-item">${devIconSvg(d.device_type)} ${esc(d.model)}</span>`);
+
+      if (d.light) {
+        if (!d.is_on) {
+          parts.push(`<span class="meta-item">Off</span>`);
+        } else {
+          const sunIcon = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2"/></svg>';
+          parts.push(`<span class="meta-item">${sunIcon} ${d.light.brightness}%</span>`);
+          if (d.light.effect_active && d.light.active_effect) {
+            parts.push(`<span class="meta-item"><span class="color-dot" style="background:#a855f7"></span>${esc(d.light.active_effect)}</span>`);
+          } else if (d.light.mode === "color" && d.light.is_color) {
+            const c = hsvToCss(d.light.hsv[0], d.light.hsv[1]);
+            parts.push(`<span class="meta-item"><span class="color-dot" style="background:${c}"></span>Color</span>`);
+          } else if (d.light.is_color_temp) {
+            parts.push(`<span class="meta-item">${d.light.color_temp}K</span>`);
+          }
+        }
+      } else if (d.energy) {
+        const bolt = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>';
+        parts.push(`<span class="meta-item">${bolt} ${d.energy.current_w} W</span>`);
+        parts.push(`<span class="meta-item">${d.energy.today_kwh} kWh</span>`);
+      } else if (d.device_type === "power_strip" && d.children?.length) {
+        const onCnt = d.children.filter(c => c.is_on).length;
+        parts.push(`<span class="meta-item">${onCnt}/${d.children.length} outlets on</span>`);
+      } else if (d.device_type === "hub" && d.children?.length) {
+        parts.push(`<span class="meta-item">${d.children.length} sensor(s)</span>`);
+      } else {
+        parts.push(`<span class="meta-item">${d.is_on ? "On" : "Off"}</span>`);
+      }
+      return parts.join("");
+    }
+
+    function renderDevices() {
+      const box = document.getElementById("devicesSection");
+      const list = devices.filter(d => d.has_power || (d.children && d.children.length > 0));
+      if (!list.length) {
+        box.innerHTML = `<div class="empty-msg">No devices yet. Open Devices to scan your network.</div>`;
+        return;
+      }
+
+      box.innerHTML = list.map(d => {
+        const showSlider = d.online && d.is_on && d.light && d.light.is_dimmable;
+        return `
+          <div class="device-row" data-dev="${esc(d.id)}">
+            <div class="dev-top" data-row-toggle="${esc(d.id)}">
+              <div class="dev-title-block">
+                <div class="dev-name">${esc(d.name)}</div>
+                <div class="dev-meta">${metaHtml(d)}</div>
+              </div>
+              ${d.has_power ? `
+                <label class="switch" onclick="event.stopPropagation()">
+                  <input type="checkbox" data-power="${esc(d.id)}" ${d.is_on ? "checked" : ""} ${d.online ? "" : "disabled"}>
+                  <span class="track"></span>
+                </label>
+              ` : ""}
+            </div>
+            ${showSlider ? `
+              <div class="bri-row">
+                <input type="range" class="bri-slider" min="1" max="100" value="${d.light.brightness}" data-bri="${esc(d.id)}">
+                <span class="bri-val" data-bri-txt="${esc(d.id)}">${d.light.brightness}%</span>
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }).join("");
+
+      box.querySelectorAll("[data-power]").forEach(cb => {
+        cb.addEventListener("change", () => togglePower(cb.dataset.power, cb.checked));
+      });
+
+      box.querySelectorAll("[data-row-toggle]").forEach(row => {
+        row.addEventListener("click", () => {
+          const d = devices.find(x => x.id === row.dataset.rowToggle);
+          if (d && d.has_power && d.online) togglePower(d.id, !d.is_on);
+        });
+      });
+
+      box.querySelectorAll("[data-bri]").forEach(rng => {
+        rng.addEventListener("input", () => {
+          const id = rng.dataset.bri;
+          const val = Number(rng.value);
+          const lbl = box.querySelector(`[data-bri-txt="${CSS.escape(id)}"]`);
+          if (lbl) lbl.textContent = `${val}%`;
+          clearTimeout(briTimers[id]);
+          briTimers[id] = setTimeout(() => setBrightness(id, val), 130);
+        });
+      });
+    }
+
+    function renderScenes() {
+      const bar = document.getElementById("scenesBar");
+      const top = scenes.slice(0, 6);
+      bar.innerHTML = top.map(s => `
+        <button type="button" class="scene-pill" data-scene="${esc(s.id)}" title="${esc(s.name)}">
+          <span class="scene-dot" style="background:${esc(s.accent || "#6c8cff")}"></span>
+          <span>${esc(s.name)}</span>
+        </button>
+      `).join("");
+
+      bar.querySelectorAll("[data-scene]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          await fetch(`/api/scenes/${encodeURIComponent(btn.dataset.scene)}/apply`, { method: "POST" });
+        });
+      });
+    }
+
+    async function togglePower(id, on) {
+      const d = devices.find(x => x.id === id);
+      if (d) { d.is_on = on; renderDevices(); }
+      const res = await fetch(`/api/devices/${encodeURIComponent(id)}/power`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ on }),
+      });
+      const data = await res.json().catch(() => null);
+      if (data?.device) replaceDevice(data.device);
+    }
+
+    async function setBrightness(id, brightness) {
+      const res = await fetch(`/api/devices/${encodeURIComponent(id)}/brightness`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ brightness }),
+      });
+      const data = await res.json().catch(() => null);
+      if (data?.device) replaceDevice(data.device);
+    }
+
+    function replaceDevice(updated) {
+      const idx = devices.findIndex(x => x.id === updated.id);
+      if (idx >= 0) devices[idx] = updated;
+      else devices.push(updated);
+      renderDevices();
+    }
+
+    function connectWs() {
+      const ws = new WebSocket(`ws://${location.host}/ws`);
+      ws.onmessage = (ev) => {
+        try {
+          const msg = JSON.parse(ev.data);
+          if (msg.type === "device_updated" && msg.data?.device) {
+            replaceDevice(msg.data.device);
+          } else if (msg.type === "devices_snapshot" && msg.data?.devices) {
+            devices = msg.data.devices;
+            renderDevices();
+          } else if (msg.type === "scene_applied" && msg.data?.devices) {
+            devices = msg.data.devices;
+            renderDevices();
+          }
+        } catch {}
+      };
+      ws.onclose = () => setTimeout(connectWs, 2500);
+    }
+
+    document.querySelectorAll("[data-open-view]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        fetch("/api/tray/open-main", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ view: btn.dataset.openView }),
+        });
+      });
+    });
+
+    document.getElementById("btnQuit").addEventListener("click", () => {
+      fetch("/api/tray/quit", { method: "POST" });
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        fetch("/api/tray/hide", { method: "POST" });
+      }
+    });
+
+    async function refreshStatus() {
+      try {
+        const res = await fetch("/api/status");
+        const data = await res.json();
+        devices = data.devices || [];
+        scenes = data.scenes || [];
+        renderDevices();
+        renderScenes();
+      } catch {}
+    }
+
+    window.addEventListener("focus", refreshStatus);
+
+    async function init() {
+      await refreshStatus();
+      connectWs();
+    }
+
+    init();
+  </script>
+</body>
+</html>

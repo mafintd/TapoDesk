@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TapoDesk — Local Smart Home Control</title>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/static/css/tokens.css">
+  <link rel="stylesheet" href="/static/css/layout.css">
+  <link rel="stylesheet" href="/static/css/components.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18h6"/>
+            <path d="M10 22h4"/>
+            <path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2Z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title-row">
+            <h1>TapoDesk</h1>
+            <span id="demoPill" class="demo-pill hidden">Demo Mode</span>
+          </div>
+          <div class="brand-status">
+            <span id="statusDot" class="status-dot"></span>
+            <span id="statusText">Connecting to local server...</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="nav-pills" aria-label="Primary navigation">
+        <button class="nav-pill active" data-view="dashboard">Dashboard</button>
+        <button class="nav-pill" data-view="schedules">Schedules</button>
+        <button class="nav-pill" data-view="settings">Settings</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button class="btn" id="btnDiscover" type="button">Scan Network</button>
+        <button class="btn" id="btnRefresh" type="button">Refresh</button>
+        <button class="btn primary" id="btnAddDevice" type="button">+ Add Device</button>
+      </div>
+    </header>
+
+    <div id="setupBanner" class="banner hidden">
+      <p>
+        <strong>First-time setup:</strong> Connect your TP-Link Tapo/Kasa account locally to discover and control devices on your LAN.
+        Ensure <strong>Third-Party Compatibility</strong> is enabled in the Tapo mobile app.
+      </p>
+      <button class="btn primary" id="btnOpenOnboarding" type="button">Launch Setup Wizard</button>
+    </div>
+
+    <main>
+      <!-- Dashboard View -->
+      <div id="view-dashboard">
+        <section>
+          <div class="section-bar">
+            <span class="section-label">Scenes</span>
+            <button class="btn sm" id="btnCaptureScene" type="button">+ Capture Current State</button>
+          </div>
+          <div id="scenesGrid" class="scenes-grid"></div>
+        </section>
+
+        <section>
+          <div class="rooms-bar">
+            <div id="roomsTabs" class="rooms-tabs"></div>
+            <div class="room-actions">
+              <div id="roomPowerControls" class="hidden" style="display:flex;gap:6px;">
+                <button class="btn sm" id="btnRoomOn" type="button">Room On</button>
+                <button class="btn sm" id="btnRoomOff" type="button">Room Off</button>
+              </div>
+              <label class="search-box">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+                </svg>
+                <input id="deviceSearch" type="search" placeholder="Filter devices...">
+              </label>
+              <button class="btn sm" id="btnManageRooms" type="button">+ Room</button>
+            </div>
+          </div>
+          <div id="deviceGrid" class="device-grid"></div>
+        </section>
+      </div>
+
+      <!-- Schedules View -->
+      <div id="view-schedules" class="hidden"></div>
+
+      <!-- Settings View -->
+      <div id="view-settings" class="hidden"></div>
+    </main>
+  </div>
+
+  <!-- Dynamic Modal Container -->
+  <div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div id="modalContent" class="modal"></div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/static/js/main.js"></script>
+</body>
+</html>
