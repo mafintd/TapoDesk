@@ -6,7 +6,7 @@ import math
 import sqlite3
 import threading
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -93,7 +93,7 @@ class HistoryDatabase:
                     power_w = 184.6
                     today_kwh = 2.41
                 else:
-                    hour = datetime.fromtimestamp(ts, tz=timezone.utc).hour
+                    hour = datetime.fromtimestamp(ts, tz=UTC).hour
                     base = 165.0 if 9 <= hour <= 23 else 24.0
                     wave = 38.0 * math.sin(i / 3.5) + 18.0 * math.cos(i / 1.9)
                     power_w = round(max(12.0, base + wave), 1)
@@ -105,7 +105,7 @@ class HistoryDatabase:
             # 30-day daily rollups
             for d in range(29, -1, -1):
                 day_ts = now - d * 86400
-                day_str = datetime.fromtimestamp(day_ts, tz=timezone.utc).strftime("%Y-%m-%d")
+                day_str = datetime.fromtimestamp(day_ts, tz=UTC).strftime("%Y-%m-%d")
                 kwh = round(1.8 + 1.1 * abs(math.sin(d * 0.65)) + (0.5 if d % 7 in (5, 6) else 0.0), 2)
                 peak = round(210.0 + 95.0 * abs(math.cos(d * 0.8)), 1)
                 cur.execute(
@@ -123,7 +123,7 @@ class HistoryDatabase:
         ts: int | None = None,
     ) -> None:
         now = int(ts if ts is not None else time.time())
-        day_str = datetime.fromtimestamp(now, tz=timezone.utc).strftime("%Y-%m-%d")
+        day_str = datetime.fromtimestamp(now, tz=UTC).strftime("%Y-%m-%d")
         with self._lock:
             cur = self._conn.cursor()
             cur.execute(

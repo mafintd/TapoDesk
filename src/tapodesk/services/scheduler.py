@@ -7,7 +7,7 @@ import contextlib
 import logging
 import time
 from collections.abc import Awaitable, Callable
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 from tapodesk.config import ConfigStore
@@ -63,7 +63,7 @@ class SchedulerService:
         timer = {
             "device_id": device_id,
             "expires_at": expires_at,
-            "expires_iso": datetime.fromtimestamp(expires_at, tz=timezone.utc).isoformat(),
+            "expires_iso": datetime.fromtimestamp(expires_at, tz=UTC).isoformat(),
             "action": "on" if action == "on" else "off",
         }
         self._sleep_timers[device_id] = timer

@@ -4,7 +4,7 @@
   <p><strong>A fast, cross-platform, 100% local desktop controller for TP-Link Tapo &amp; Kasa smart home devices.</strong></p>
   <p>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="MIT License"></a>
-    <img src="https://img.shields.io/badge/Python-3.10%2B-3776ab.svg" alt="Python 3.10+">
+    <img src="https://img.shields.io/badge/Python-3.11%2B-3776ab.svg" alt="Python 3.11+">
     <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-6c8cff.svg" alt="Cross-Platform">
     <img src="https://img.shields.io/badge/Network-100%25%20Local%20LAN-34d399.svg" alt="100% Local LAN">
   </p>
@@ -55,7 +55,7 @@ Verify file integrity anytime using `SHA256SUMS.txt` attached to each release.
 > [!NOTE]
 > Open-source release builds are not signed with commercial code-signing certificates, so Windows SmartScreen (*More info → Run anyway*) or macOS Gatekeeper may show a first-run notice. Anyone running from source or portable ZIP can also click **Settings → Create Desktop Shortcut** (or run `tapodesk create-shortcut`) to generate a Desktop icon automatically.
 
-### Option 2: Install via `uv` / `pipx` / `pip` (Python 3.10+)
+### Option 2: Install via `uv` / `pipx` / `pip` (Python 3.11+)
 
 ```bash
 # Clone the repository

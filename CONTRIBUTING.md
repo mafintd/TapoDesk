@@ -4,7 +4,7 @@ Thank you for your interest in contributing to **TapoDesk**!
 
 ## Development Setup
 
-No Node.js or frontend build toolchain is required — TapoDesk uses Python 3.10+ and modular Vanilla ES Modules + CSS.
+No Node.js or frontend build toolchain is required — TapoDesk uses Python 3.11+ and modular Vanilla ES Modules + CSS.
 
 ```bash
 git clone https://github.com/mafintd/TapoDesk.git
